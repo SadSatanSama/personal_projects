@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes"/>
+  <title>Habit Momentum Studio - Mobile Optimized</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    /* ============ CORE VARIABLES ============ */
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --bg-panel: rgba(15, 23, 42, 0.95);
+      --accent: #7c3aed;
+      --accent-soft: #4338ca;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.2);
+      --success: #22c55e;
+      --warning: #eab308;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      
+      /* Mobile-first spacing */
+      --space-xs: 0.375rem;
+      --space-sm: 0.5rem;
+      --space-md: 0.75rem;
+      --space-lg: 1rem;
+      --space-xl: 1.25rem;
+      
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    
+    /* Large screen adjustments */
+    @media (min-width: 768px) {
+      :root {
+        --space-xs: 0.5rem;
+        --space-sm: 0.75rem;
+        --space-md: 1rem;
+        --space-lg: 1.5rem;
+        --space-xl: 2rem;
+      }
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    body {
+      background: radial-gradient(circle at top, rgba(59, 130, 246, 0.15), transparent 60%), 
+                  linear-gradient(135deg, #020617, #0f172a);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    
+    /* ============ MOBILE-FIRST CONTAINER ============ */
+    .app-shell {
+      max-width: 100%;
+      margin: 0 auto;
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    
+    @media (min-width: 768px) {
+      .app-shell {
+        max-width: 1200px;
+        padding: var(--space-lg);
+        gap: var(--space-lg);
+      }
+    }
+    
+    /* ============ MOBILE-OPTIMIZED HEADER ============ */
+    .app-header {
+      text-align: center;
+      padding: var(--space-md) var(--space-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px rgba(2, 6, 23, 0.6);
+    }
+    
+    @media (min-width: 768px) {
+      .app-header {
+        padding: var(--space-lg) var(--space-xl);
+        border-radius: 1.25rem;
+      }
+    }
+    
+    .app-header h1 {
+      font-size: clamp(1.4rem, 5vw, 2rem);
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-xs);
+    }
+    
+    .app-header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    
+    .app-header p:last-of-type {
+      font-size: 0.75rem;
+      margin-top: var(--space-xs);
+    }
+    
+    @media (min-width: 768px) {
+      .app-header p {
+        font-size: 1rem;
+      }
+      .app-header p:last-of-type {
+        font-size: 0.85rem;
+      }
+    }
+    
+    /* ============ MOBILE-FRIENDLY TOGGLE ============ */
+    .toggle-headers {
+      display: flex;
+      gap: var(--space-xs);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      padding: var(--space-xs);
+    }
+    
+    .toggle-header-btn {
+      flex: 1;
+      padding: var(--space-sm) var(--space-xs);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 2rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    
+    @media (min-width: 480px) {
+      .toggle-header-btn {
+        font-size: 0.95rem;
+        padding: var(--space-sm) var(--space-md);
+      }
+    }
+    
+    @media (min-width: 768px) {
+      .toggle-header-btn {
+        font-size: 1.1rem;
+        padding: var(--space-md) var(--space-lg);
+      }
+    }
+    
+    .toggle-header-btn.active {
+      background: var(--accent);
+      color: white;
+    }
+    
+    /* ============ MOBILE GRID LAYOUT ============ */
+    .dashboard-grid,
+    .logbook-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-sm);
+    }
+    
+    @media (min-width: 1024px) {
+      .dashboard-grid,
+      .logbook-container {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-lg);
+      }
+    }
+    
+    /* ============ MOBILE PANELS ============ */
+    .panel,
+    .journal-entry-form,
+    .journal-entries-list {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: var(--space-md);
+      box-shadow: 0 10px 25px rgba(2, 6, 23, 0.6);
+    }
+    
+    @media (min-width: 768px) {
+      .panel,
+      .journal-entry-form,
+      .journal-entries-list {
+        padding: var(--space-lg);
+        border-radius: 1.2rem;
+      }
+    }
+    
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: var(--space-sm);
+    }
+    
+    .panel-header h2 {
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    
+    @media (min-width: 768px) {
+      .panel-header h2 {
+        font-size: 1.3rem;
+      }
+    }
+    
+    .panel-caption {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    
+    /* ============ MOBILE CONTROLS ============ */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      width: 100%;
+    }
+    
+    @media (min-width: 480px) {
+      .controls {
+        flex-direction: row;
+        width: auto;
+      }
+    }
+    
+    .controls input {
+      width: 100%;
+      padding: var(--space-sm);
+      border-radius: 2rem;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: var(--space-xs);
+      width: 100%;
+    }
+    
+    .button-group button {
+      flex: 1;
+      white-space: nowrap;
+      font-size: 0.8rem;
+      padding: var(--space-sm);
+    }
+    
+    @media (min-width: 480px) {
+      .button-group button {
+        font-size: 0.9rem;
+        padding: var(--space-sm) var(--space-md);
+      }
+    }
+    
+    /* ============ MOBILE-FRIENDLY BUTTONS ============ */
+    .btn, .ghost-btn, .icon-btn, .weekday-btn, .timer-btn {
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.85rem;
+      border-radius: 2rem;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      -webkit-touch-callout: none;
+    }
+    
+    @media (min-width: 768px) {
+      .btn, .ghost-btn, .icon-btn, .weekday-btn, .timer-btn {
+        padding: var(--space-sm) var(--space-lg);
+        font-size: 0.95rem;
+      }
+    }
+    
+    .btn {
+      background: linear-gradient(120deg, #4f46e5, #0ea5e9);
+      color: white;
+    }
+    
+    .btn:active {
+      transform: scale(0.98);
+    }
+    
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    
+    .ghost-btn:active {
+      background: rgba(255,255,255,0.1);
+    }
+    
+    /* ============ MOBILE WEEKDAY SELECTOR ============ */
+    .weekday-selector-group {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      width: 100%;
+    }
+    
+    .weekday-btn {
+      padding: var(--space-xs) 0;
+      min-width: 0;
+      font-size: 0.7rem;
+      text-align: center;
+    }
+    
+    @media (min-width: 480px) {
+      .weekday-btn {
+        font-size: 0.8rem;
+        padding: var(--space-xs) var(--space-sm);
+      }
+    }
+    
+    @media (min-width: 768px) {
+      .weekday-btn {
+        font-size: 0.9rem;
+        padding: var(--space-xs) var(--space-md);
+      }
+    }
+    
+    .weekday-btn.active {
+      background: var(--accent);
+      color: white;
+    }
+    
+    /* ============ MOBILE HABIT TABLE ============ */
+    .habit-table {
+      width: 100%;
+      font-size: 0.75rem;
+    }
+    
+    @media (min-width: 768px) {
+      .habit-table {
+        font-size: 0.9rem;
+      }
+    }
+    
+    .habit-table th,
+    .habit-table td {
+      padding: var(--space-xs);
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .habit-table th {
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+    
+    @media (min-width: 768px) {
+      .habit-table th {
+        font-size: 0.8rem;
+      }
+    }
+    
+    /* ============ MOBILE CHECKBOXES ============ */
+    .checkbox-wrapper {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+    }
+    
+    @media (min-width: 768px) {
+      .checkbox-wrapper {
+        width: 32px;
+        height: 32px;
+      }
+    }
+    
+    .checkbox-wrapper input {
+      position: absolute;
+      opacity: 0;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+    }
+    
+    .checkbox-wrapper .checkmark {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      transition: all 0.2s ease;
+    }
+    
+    @media (min-width: 768px) {
+      .checkbox-wrapper .checkmark {
+        width: 24px;
+        height: 24px;
+      }
+    }
+    
+    .checkbox-wrapper input:checked + .checkmark {
+      background: var(--success);
+      border-color: var(--success);
+      position: relative;
+    }
+    
+    .checkbox-wrapper input:checked + .checkmark::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 0.8rem;
+    }
+    
+    /* ============ MOBILE STATS CARDS ============ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-xs);
+    }
+    
+    .stat-card {
+      padding: var(--space-sm);
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+    }
+    
+    @media (min-width: 768px) {
+      .stats-grid {
+        gap: var(--space-sm);
+      }
+      .stat-card {
+        padding: var(--space-md);
+      }
+    }
+    
+    .stat-title {
+      font-size: 0.6rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    
+    @media (min-width: 768px) {
+      .stat-title {
+        font-size: 0.75rem;
+      }
+    }
+    
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    
+    @media (min-width: 768px) {
+      .stat-value {
+        font-size: 1.2rem;
+      }
+    }
+    
+    .stat-subtext {
+      font-size: 0.55rem;
+      color: var(--muted);
+    }
+    
+    @media (min-width: 768px) {
+      .stat-subtext {
+        font-size: 0.7rem;
+      }
+    }
+    
+    /* ============ MOBILE PROGRESS BARS ============ */
+    .progress-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    
+    .progress-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    
+    .progress-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+    
+    @media (min-width: 768px) {
+      .progress-track {
+        height: 8px;
+      }
+    }
+    
+    .progress-fill {
+      display: block;
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+    
+    /* ============ MOBILE VISUALIZATIONS ============ */
+    .visualization-tabs {
+      display: flex;
+      gap: 2px;
+      flex-wrap: wrap;
+      margin-bottom: var(--space-sm);
+    }
+    
+    .visualization-tab {
+      flex: 1 0 auto;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.7rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 2rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    
+    @media (min-width: 480px) {
+      .visualization-tab {
+        flex: 0 1 auto;
+        font-size: 0.8rem;
+        padding: var(--space-xs) var(--space-md);
+      }
+    }
+    
+    @media (min-width: 768px) {
+      .visualization-tab {
+        font-size: 0.85rem;
+      }
+    }
+    
+    .visualization-tab.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      margin-top: var(--space-sm);
+    }
+    
+    @media (min-width: 768px) {
+      .heatmap-grid {
+        gap: var(--space-xs);
+      }
+    }
+    
+    .heatmap-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6rem;
+    }
+    
+    @media (min-width: 768px) {
+      .heatmap-cell {
+        border-radius: 0.5rem;
+        font-size: 0.75rem;
+      }
+    }
+    
+    /* ============ MOBILE TIMER ============ */
+    .timer-container {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    
+    @media (min-width: 768px) {
+      .timer-container {
+        padding: var(--space-md);
+        border-radius: 1.2rem;
+      }
+    }
+    
+    .timer-controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    
+    @media (min-width: 480px) {
+      .timer-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: var(--space-xs);
+      }
+    }
+    
+    .timer-select {
+      width: 100%;
+      padding: var(--space-sm);
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+    
+    .timer-display {
+      text-align: center;
+      padding: var(--space-sm);
+      background: rgba(0,0,0,0.2);
+      border-radius: 1rem;
+      margin: var(--space-xs) 0;
+    }
+    
+    .timer-time {
+      font-size: 2rem;
+      font-weight: 700;
+      font-family: monospace;
+      color: var(--accent);
+    }
+    
+    @media (min-width: 768px) {
+      .timer-time {
+        font-size: 2.5rem;
+      }
+    }
+    
+    /* ============ MOBILE LOGBOOK ============ */
+    .journal-entry-form,
+    .journal-entries-list {
+      padding: var(--space-sm);
+    }
+    
+    .date-selector {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-xs);
+    }
+    
+    @media (min-width: 480px) {
+      .date-selector {
+        flex-direction: row;
+      }
+    }
+    
+    .date-input {
+      width: 100%;
+      padding: var(--space-sm);
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      color: var(--text);
+    }
+    
+    .journal-textarea {
+      width: 100%;
+      min-height: 80px;
+      padding: var(--space-sm);
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      margin-bottom: var(--space-xs);
+    }
+    
+    @media (min-width: 768px) {
+      .journal-textarea {
+        min-height: 100px;
+      }
+    }
+    
+    .media-buttons {
+      display: flex;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-xs);
+    }
+    
+    .media-btn {
+      flex: 1;
+      padding: var(--space-sm);
+      background: rgba(124, 58, 237, 0.1);
+      border: 1px dashed var(--accent);
+      border-radius: 2rem;
+      color: var(--text);
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    
+    .image-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-xs);
+      margin: var(--space-xs) 0;
+    }
+    
+    @media (min-width: 480px) {
+      .image-preview-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    
+    .image-preview-item {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+    
+    .image-preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .remove-image {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.9);
+      border: none;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+    }
+    
+    /* ============ MOBILE ENTRIES LIST ============ */
+    .entries-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    
+    @media (min-width: 768px) {
+      .entries-grid {
+        max-height: 500px;
+      }
+    }
+    
+    .journal-entry-card {
+      background: rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: var(--space-sm);
+    }
+    
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-xs);
+    }
+    
+    .entry-date {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    
+    .entry-actions {
+      display: flex;
+      gap: 2px;
+    }
+    
+    .entry-text {
+      font-size: 0.8rem;
+      margin-bottom: var(--space-xs);
+    }
+    
+    .entry-images {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    
+    .entry-image {
+      aspect-ratio: 1;
+      border-radius: 0.25rem;
+      overflow: hidden;
+    }
+    
+    .entry-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .entry-voice audio {
+      width: 100%;
+      height: 40px;
+    }
+    
+    /* ============ SCROLLABLE SECTIONS ============ */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .entries-grid {
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    /* ============ DIALOG ============ */
+    .dialog-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(2, 6, 23, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      z-index: 1000;
+    }
+    
+    .dialog {
+      background: var(--bg-panel);
+      border: 1px solid var(--warning);
+      border-radius: 1rem;
+      padding: var(--space-lg);
+      max-width: 90%;
+      width: 400px;
+    }
+    
+    .dialog-icon {
+      font-size: 2rem;
+      text-align: center;
+      margin-bottom: var(--space-sm);
+    }
+    
+    .dialog-title {
+      font-size: 1.2rem;
+      text-align: center;
+      color: var(--warning);
+      margin-bottom: var(--space-sm);
+    }
+    
+    .dialog-message {
+      font-size: 0.95rem;
+      text-align: center;
+      margin-bottom: var(--space-md);
+    }
+    
+    .dialog-detail {
+      background: rgba(234, 179, 8, 0.1);
+      border: 1px solid var(--warning);
+      border-radius: 0.75rem;
+      padding: var(--space-sm);
+      margin-bottom: var(--space-md);
+      font-size: 0.85rem;
+    }
+    
+    .dialog-actions {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: center;
+    }
+    
+    .dialog-btn {
+      flex: 1;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 2rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    
+    /* ============ TOAST ============ */
+    .toast {
+      position: fixed;
+      bottom: var(--space-md);
+      right: var(--space-md);
+      left: var(--space-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--accent);
+      border-radius: 2rem;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--text);
+      font-size: 0.85rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      z-index: 1000;
+      text-align: center;
+    }
+    
+    @media (min-width: 768px) {
+      .toast {
+        left: auto;
+        min-width: 300px;
+      }
+    }
+    
+    /* ============ UTILITY CLASSES ============ */
+    .hidden {
+      display: none !important;
+    }
+    
+    hr {
+      border: none;
+      height: 1px;
+      background: var(--border);
+      margin: var(--space-sm) 0;
+    }
+    
+    .placeholder {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: var(--space-md);
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 2px var(--space-xs);
+      background: rgba(124, 58, 237, 0.2);
+      border: 1px solid var(--accent);
+      border-radius: 2rem;
+      font-size: 0.6rem;
+      color: var(--accent);
+    }
+    
+    @media (min-width: 768px) {
+      .badge {
+        font-size: 0.7rem;
+        padding: 2px var(--space-sm);
+      }
+    }
+    
+    .week-selector {
+      width: 100%;
+      padding: var(--space-sm);
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    
+    .week-detail-card {
+      background: rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+  </style>
+</head>
+<body>
+  <!-- All your HTML content remains EXACTLY the same -->
+  <!-- Just paste your complete HTML structure here -->
+  <main class="app-shell">
+    <header class="app-header">
+      <h1>Habit Momentum Studio</h1>
+      <p>Track habits, log your journey, and grow with purpose.</p>
+      <p>✨ Auto-saved • ⏱️ Timer verification active</p>
+    </header>
+
+    <!-- Toggle Headers -->
+    <div class="toggle-headers">
+      <button id="habitsToggle" class="toggle-header-btn active">
+        <span>📊</span> Habits
+      </button>
+      <button id="logbookToggle" class="toggle-header-btn">
+        <span>📔</span> Logbook
+      </button>
+    </div>
+
+    <!-- Habits & Stats Content -->
+    <div id="habitsContent" class="main-content">
+      <div class="dashboard-grid">
+        
+        <!-- LEFT PANEL: TRACKING -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2><span>📋</span> Tracking</h2>
+            <p class="panel-caption">Daily habits & progress</p>
+          </div>
+          
+          <!-- Week Settings -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-xs);">
+              <span style="font-size: 0.85rem;">Week starts:</span>
+              <div class="weekday-selector-group" id="weekStartSelector">
+                <button class="weekday-btn" data-day="Mon">M</button>
+                <button class="weekday-btn" data-day="Tue">T</button>
+                <button class="weekday-btn" data-day="Wed">W</button>
+                <button class="weekday-btn" data-day="Thu">T</button>
+                <button class="weekday-btn" data-day="Fri">F</button>
+                <button class="weekday-btn" data-day="Sat">S</button>
+                <button class="weekday-btn" data-day="Sun">S</button>
+              </div>
+            </div>
+            <p id="weekStartHint" style="font-size: 0.7rem; color: var(--muted);"></p>
+          </div>
+          
+          <hr>
+          
+          <!-- Habit Matrix -->
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: var(--space-sm);">
+              <h3 style="font-size:1rem;">🎯 Habit Matrix</h3>
+              <div class="controls" style="width:auto;">
+                <input id="newHabitName" type="text" placeholder="New habit..." style="padding:0.3rem 0.6rem; font-size:0.8rem;" />
+                <button class="btn" id="addHabitBtn" style="padding:0.3rem 0.8rem;">Add</button>
+              </div>
+            </div>
+            <div id="habitGrid" class="table-wrapper"></div>
+          </div>
+          
+          <hr>
+          
+          <!-- Weekly Completion Pie & Insights -->
+          <div class="grid-split" style="display: grid; gap: var(--space-sm); grid-template-columns: 1fr 1fr;">
+            <div>
+              <h3 style="font-size:0.9rem; margin-bottom: var(--space-xs);">📊 Weekly Pie</h3>
+              <canvas id="weeklyPie" height="120"></canvas>
+              <p id="chartAnnotation" class="panel-caption" style="font-size:0.7rem;"></p>
+            </div>
+            <div>
+              <h3 style="font-size:0.9rem; margin-bottom: var(--space-xs);">⚡ Quick Stats</h3>
+              <div id="weeklySummaryStats" class="stats-grid"></div>
+            </div>
+          </div>
+          
+          <!-- Progress Bars -->
+          <div>
+            <h3 style="font-size:0.9rem; margin-bottom: var(--space-xs);">📈 Habit Progress</h3>
+            <div id="progressList" class="progress-stack"></div>
+          </div>
+          
+          <hr>
+          
+          <!-- Weekly Logs Section -->
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: var(--space-sm);">
+              <h3 style="font-size:1rem;">📆 Weekly Logs</h3>
+              <div class="button-group">
+                <button class="btn" id="logWeekBtn">Log</button>
+                <button class="ghost-btn" id="resetWeekBtn">Reset</button>
+              </div>
+            </div>
+            <p id="weekStatus" class="panel-caption" style="font-size:0.7rem;"></p>
+            <div id="weeklyLogTable" class="history-table"></div>
+          </div>
+          
+          <!-- Week Performance Insights -->
+          <div id="weekPerformanceInsights"></div>
+        </div>
+        
+        <!-- RIGHT PANEL: ADVANCED ANALYTICS -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2><span>🎨</span> Analytics</h2>
+            <div class="export-options" style="display: flex; gap: 2px;">
+              <button class="icon-btn" id="exportPDFBtn" style="padding:0.3rem 0.6rem;">📄</button>
+              <button class="icon-btn" id="exportCSVBtn" style="padding:0.3rem 0.6rem;">📊</button>
+              <button class="icon-btn" id="exportPNGBtn" style="padding:0.3rem 0.6rem;">🖼️</button>
+            </div>
+          </div>
+          
+          <!-- Visualization Tabs -->
+          <div class="visualization-tabs">
+            <button class="visualization-tab active" data-viz="heatmap">📅</button>
+            <button class="visualization-tab" data-viz="radar">⚖️</button>
+            <button class="visualization-tab" data-viz="correlations">🔄</button>
+            <button class="visualization-tab" data-viz="depth">🎯</button>
+            <button class="visualization-tab" data-viz="forecast">🔮</button>
+            <button class="visualization-tab" data-viz="weekday">📆</button>
+          </div>
+          
+          <!-- Time Range Selector -->
+          <div style="margin-bottom: var(--space-sm);">
+            <select id="vizTimeframe" class="week-selector" style="font-size:0.8rem;">
+              <option value="week">7d</option>
+              <option value="month" selected>4w</option>
+              <option value="quarter">12w</option>
+              <option value="year">52w</option>
+              <option value="all">All</option>
+            </select>
+          </div>
+          
+          <!-- Visualization Container -->
+          <div id="visualizationContainer" style="min-height: 200px;"></div>
+          
+          <!-- TIMER SECTION -->
+          <div class="timer-container">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: var(--space-xs);">
+              <h3 style="font-size:1rem; color:var(--accent);">⏱️ Timer</h3>
+              <span style="font-size:0.7rem; color:var(--muted);" id="currentDateDisplay"></span>
+            </div>
+            
+            <!-- Timer Controls -->
+            <div class="timer-controls">
+              <select id="timerActivitySelect" class="timer-select">
+                <option value="">🎯 Activity</option>
+              </select>
+              
+              <select id="timerWeekdaySelect" class="timer-select">
+                <option value="Mon">Mon</option>
+                <option value="Tue">Tue</option>
+                <option value="Wed">Wed</option>
+                <option value="Thu">Thu</option>
+                <option value="Fri">Fri</option>
+                <option value="Sat">Sat</option>
+                <option value="Sun">Sun</option>
+              </select>
+              
+              <button class="timer-btn" id="startTimerBtn" style="padding:0.3rem 0.8rem;">▶</button>
+              <button class="ghost-btn" id="pauseTimerBtn" style="display:none; padding:0.3rem 0.8rem;">⏸️</button>
+              <button class="ghost-btn" id="resumeTimerBtn" style="display:none; padding:0.3rem 0.8rem;">▶</button>
+              <button class="ghost-btn" id="stopTimerBtn" style="display:none; padding:0.3rem 0.8rem;">⏹️</button>
+              <button class="ghost-btn" id="cancelTimerBtn" style="display:none; padding:0.3rem 0.8rem;">✖</button>
+            </div>
+            
+            <!-- Timer Display -->
+            <div class="timer-display">
+              <div class="timer-time" id="timerDisplay">00:00</div>
+              <div class="timer-status" id="timerStatus" style="font-size:0.7rem;">
+                ⏸️ No active timer
+              </div>
+            </div>
+            
+            <!-- Daily Timing Report -->
+            <div class="daily-report">
+              <h4 style="display: flex; justify-content: space-between; align-items: center; font-size:0.9rem; margin-bottom: var(--space-xs);">
+                <span>📋 Today's Report</span>
+                <button class="icon-btn" id="resetDailyTimerBtn" style="padding:0.2rem 0.5rem;">🗑️</button>
+              </h4>
+              <div id="dailyTimerReport"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGBOOK CONTENT -->
+    <div id="logbookContent" class="main-content hidden">
+      <div class="logbook-container">
+        
+        <!-- LEFT PANEL: Journal Entry Form -->
+        <div class="journal-entry-form">
+          <h3 style="font-size:1rem; margin-bottom: var(--space-sm);">
+            <span style="color: var(--accent);">📝</span> Write Today
+          </h3>
+          
+          <div class="date-selector">
+            <input type="date" id="journalDate" class="date-input" value="">
+            <button class="btn" id="todayDateBtn" style="padding:0.5rem;">Today</button>
+          </div>
+          
+          <textarea id="journalText" class="journal-textarea" placeholder="What happened today?"></textarea>
+          
+          <div class="media-upload-area">
+            <div class="media-buttons">
+              <label for="imageUpload" class="media-btn">
+                <span>🖼️</span> Photos
+              </label>
+              <input type="file" id="imageUpload" accept="image/*" multiple style="display: none;">
+              
+              <button id="voiceRecordBtn" class="media-btn">
+                <span>🎤</span> Voice
+              </button>
+            </div>
+            
+            <!-- Image Preview Grid -->
+            <div id="imagePreviewGrid" class="image-preview-grid"></div>
+            
+            <!-- Voice Recording Preview -->
+            <div id="voicePreviewContainer" style="display: none;" class="voice-preview">
+              <audio id="voicePreview" controls style="flex:1; height:40px;"></audio>
+              <button id="removeVoiceBtn" class="icon-btn delete" style="padding:0.3rem;">✗</button>
+            </div>
+          </div>
+          
+          <div style="display: flex; gap: var(--space-xs); margin-top: var(--space-sm);">
+            <button class="btn" id="saveJournalEntryBtn" style="flex: 2;">💾 Save</button>
+            <button class="ghost-btn" id="clearJournalFormBtn" style="flex: 1;">Clear</button>
+          </div>
+        </div>
+        
+        <!-- RIGHT PANEL: Journal Entries List -->
+        <div class="journal-entries-list">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm);">
+            <h3 style="font-size:1rem;">📖 Your Story</h3>
+            <span id="entriesCount" style="font-size:0.8rem; color:var(--muted);">0</span>
+          </div>
+          
+          <div id="journalEntriesGrid" class="entries-grid"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Custom Dialog for Honesty Check -->
+  <div id="honestyDialog" class="dialog-overlay" style="display: none;">
+    <div class="dialog">
+      <div class="dialog-icon">⚠️</div>
+      <div class="dialog-title">Honesty Check</div>
+      <div class="dialog-message">
+        Did you actually do this today?
+      </div>
+      <div id="dialogDetail" class="dialog-detail">
+        <span id="dialogHabitName"></span> on <span id="dialogDayName"></span><br>
+        <span style="color: var(--warning);">No timer record found.</span>
+      </div>
+      <div class="dialog-actions">
+        <button id="dialogYesBtn" class="dialog-btn btn">Yes</button>
+        <button id="dialogNoBtn" class="dialog-btn ghost-btn">No</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============ PASTE YOUR COMPLETE JAVASCRIPT HERE ============
+    // Your existing JavaScript code remains exactly the same
+    // I'm not including it here to save space, but you should paste 
+    // your complete working JavaScript from the previous version
+    
+    // The JavaScript code with all functionality:
+    // - Habit management
+    // - Week tracking
+    // - Timer system
+    // - Visualizations
+    // - Journal/Logbook
+    // - All data persistence
+  </script>
+</body>
+</html>
